@@ -47,7 +47,7 @@ test('fractional CMO booking link uses the existing cal.com url and src marker',
   assert.equal(`${url.origin}${url.pathname}`, CAL)
   assert.equal(url.searchParams.get('src'), 'compare-fractional-cmo')
   const layout = readFileSync(join(root, 'components/guide/GuideLayout.js'), 'utf8')
-  assert.match(layout, /withParams\(BOOK_CALL_URL, \{ src: p\.bookSrc \}\)/)
+  assert.match(layout, /bookHref\(BOOK_CALL_URL, \{ src: p\.bookSrc, medium: p\.route \}\)/)
   assert.match(layout, /event="Book call"/)
   assert.match(layout, /props=\{\{ src: p\.bookSrc \}\}/)
   const peer = toMarkdown(compareDocs().find((d) => d.route === '/compare/positioning-sprint-vs-hiring-a-pmm'))

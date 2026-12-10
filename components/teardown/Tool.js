@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { LazyMotion, domAnimation, m, MotionConfig, AnimatePresence } from 'framer-motion'
 import s from './td.module.css'
 import Icon from '../../app/design/c2/Icons'
@@ -8,7 +9,7 @@ import Blocks from './Blocks'
 import { COPY } from './copy'
 import { track } from './track'
 import { UrlForm } from './UrlForm'
-import { withParams } from '../../lib/bookHref'
+import { bookHref } from '../../lib/bookHref'
 
 const NO_RETRY = new Set(['rate', 'daily', 'monthly', 'burst'])
 function mailText(text, host) {
@@ -19,6 +20,7 @@ function mailText(text, host) {
 }
 
 export default function Tool({ available, emailOn, bookUrl, samples }) {
+  const medium = usePathname() || '/teardown'
   const t0 = useRef(0), [initialUrl, setInit] = useState('')
   useEffect(() => { t0.current = Date.now(); const q = new URLSearchParams(location.search).get('url'); if (q) setInit(q.slice(0, 300)) }, [])
   const [phase, setPhase] = useState(available ? 'idle' : 'unavailable')
@@ -49,6 +51,8 @@ export default function Tool({ available, emailOn, bookUrl, samples }) {
   const lines = page?.text ? page.text.split('\n').map((l) => l.replace(/^H[1-3]: /, '')) : null
   const host = page?.host || (last && new URL(last.url).hostname)
   const book = `${bookUrl}?notes=${encodeURIComponent(`Teardown: ${host || ''}`)}`
+  const walk = bookHref(book, { src: 'teardown-result', medium })
+  const again = bookHref(book, { src: 'teardown-tool', medium })
   const showForm = phase === 'idle' || phase === 'error' || phase === 'unavailable'
 
   return (
@@ -76,11 +80,11 @@ export default function Tool({ available, emailOn, bookUrl, samples }) {
               {phase === 'result' && (
                 <>
                   <p className={s.invite}>
-                    <TrackedLink href={withParams(book, { src: 'teardown-result' })} event="Book call" props={{ src: 'teardown-result' }}>{COPY.bookWalk}</TrackedLink>
+                    <TrackedLink href={walk} event="Book call" props={{ src: 'teardown-result' }}>{COPY.bookWalk}</TrackedLink>
                   </p>
                   <div className={s.after}>
                     {emailOn ? <Email id={done.id} book={book} /> : <span />}
-                    <TrackedLink href={book} event="Book call" props={{ src: 'teardown-tool' }} className={s.btn}>{COPY.book}</TrackedLink>
+                    <TrackedLink href={again} event="Book call" props={{ src: 'teardown-tool' }} className={s.btn}>{COPY.book}</TrackedLink>
                   </div>
                 </>
               )}
