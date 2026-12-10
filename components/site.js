@@ -1,6 +1,6 @@
 // Shared chrome for the new content pages (case studies, comparison pages).
 // Server components: no client JS needed except the tracked links below.
-import TrackedLink from './TrackedLink'
+import BookingLink from './BookingLink'
 import c from '../app/design/c2/c2.module.css'
 import { serif, sans } from '../app/design/c2/fonts'
 import Nav from '../app/design/c2/Nav'
@@ -34,9 +34,9 @@ export function BookCallButton({ className = '', variant = 'solid' }) {
       ? 'bg-white text-brand hover:bg-white/90'
       : 'bg-brand text-white hover:bg-brand/90'
   return (
-    <TrackedLink href={BOOK_CALL_URL} event="Book call click" className={`${base} ${styles} ${className}`}>
+    <BookingLink base={BOOK_CALL_URL} event="Book call click" className={`${base} ${styles} ${className}`}>
       Book a call
-    </TrackedLink>
+    </BookingLink>
   )
 }
 
@@ -48,7 +48,7 @@ export function SiteHeader() {
         <a href="/" className="font-serif text-2xl text-brand font-semibold tracking-tight focus-ring rounded">boundset</a>
         <div className="flex items-center gap-3">
           <a href="/free-tools" className="hidden sm:inline-flex px-5 py-2.5 rounded-full font-medium text-sm border border-brand text-brand hover:bg-brand/5 transition-colors focus-ring">Free Tools</a>
-          <TrackedLink href={BOOK_CALL_URL} event="Book call click" className="px-5 py-2.5 rounded-full font-medium text-sm bg-brand text-white hover:bg-brand/90 transition-colors focus-ring">Book a call</TrackedLink>
+          <BookingLink base={BOOK_CALL_URL} event="Book call click" className="px-5 py-2.5 rounded-full font-medium text-sm bg-brand text-white hover:bg-brand/90 transition-colors focus-ring">Book a call</BookingLink>
         </div>
       </nav>
     </header>
