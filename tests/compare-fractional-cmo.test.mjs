@@ -51,7 +51,11 @@ test('fractional CMO booking link uses the existing cal.com url and src marker',
   assert.match(layout, /event="Book call"/)
   assert.match(layout, /props=\{\{ src: p\.bookSrc \}\}/)
   const peer = toMarkdown(compareDocs().find((d) => d.route === '/compare/positioning-sprint-vs-hiring-a-pmm'))
-  assert.match(peer, /\[Book a call\]\(https:\/\/boundset.com\/#book\)/)
+  const peerUrl = new URL(peer.match(/\[Book a call\]\(([^)]+)\)/)[1])
+  assert.equal(`${peerUrl.origin}${peerUrl.pathname}`, CAL)
+  assert.equal(peerUrl.searchParams.get('utm_medium'), 'compare-positioning-sprint-vs-hiring-a-pmm')
+  assert.equal(peerUrl.searchParams.get('src'), null)
+  assert.equal(peer.includes('/#book'), false)
   assert.equal(peer.includes('compare-fractional-cmo'), false)
 })
 

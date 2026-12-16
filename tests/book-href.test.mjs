@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { bookHref } from '../lib/bookHref.js'
+import { bookHref, pageMedium } from '../lib/bookHref.js'
+import { guides, toMarkdown } from '../lib/guides.js'
+import { answerDocs, compareDocs, msgDoc } from '../lib/docs.js'
 
 const CAL = 'https://cal.com/heyblake/positioning'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -54,6 +56,39 @@ test('teardown links keep notes, collapse result urls, and can name the email ca
   assert.equal(page.searchParams.get('src'), 'teardown-page:Attio')
   assert.equal(page.searchParams.get('utm_campaign'), 'teardown-page:attio')
   assert.equal(page.searchParams.get('utm_medium'), 'teardown')
+})
+
+test('answer close CTA books Cal.com with that page as utm_medium', () => {
+  const route = '/answers/website-doesnt-explain-what-we-do'
+  const doc = answerDocs().find((d) => d.route === route)
+  const href = toMarkdown(doc).match(/\[Book a call\]\(([^)]+)\)/)[1]
+  const url = new URL(href)
+  assert.equal(href.startsWith(`${CAL}?`), true)
+  assert.equal(`${url.origin}${url.pathname}`, CAL)
+  assert.equal(url.searchParams.get('utm_source'), 'boundset')
+  assert.equal(url.searchParams.get('utm_medium'), 'answers-website-doesnt-explain-what-we-do')
+  assert.equal(url.searchParams.get('utm_medium'), pageMedium(route))
+  assert.equal(url.searchParams.get('utm_campaign'), 'default')
+  const layout = readFileSync(join(root, 'components/guide/GuideLayout.js'), 'utf8')
+  assert.match(layout, /href=\{bookHref\(BOOK_CALL_URL, \{ medium: p\.route \}\)\}/)
+  assert.match(layout, /bookHref\(BOOK_CALL_URL, b\.src \? \{ src: b\.src, medium: route \} : \{ medium: route \}\)/)
+  assert.equal(layout.includes('href={BOOK}'), false)
+})
+
+test('guide, answer, compare, and template pages do not link bookings to /#book', () => {
+  const docs = [...guides(), ...answerDocs(), ...compareDocs(), msgDoc()]
+  for (const doc of docs) {
+    const md = toMarkdown(doc)
+    assert.equal(md.includes('/#book'), false, doc.route)
+    const medium = pageMedium(doc.route)
+    for (const match of md.matchAll(/\[(Book a call|Book a 15 minute call)\]\(([^)]+)\)/g)) {
+      const url = new URL(match[2])
+      assert.equal(`${url.origin}${url.pathname}`, CAL, `${doc.route} ${match[1]}`)
+      assert.equal(url.searchParams.get('utm_source'), 'boundset', doc.route)
+      assert.equal(url.searchParams.get('utm_medium'), medium, `${doc.route} ${match[1]}`)
+    }
+    if (doc.close) assert.match(md, /\[Book a call\]\(https:\/\/cal\.com\/heyblake\/positioning\?/, doc.route)
+  }
 })
 
 function hasBookingUrl(line) {
