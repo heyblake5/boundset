@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { bookHref, pageMedium } from '../lib/bookHref.js'
 import { guides, toMarkdown } from '../lib/guides.js'
 import { answerDocs, compareDocs, msgDoc } from '../lib/docs.js'
+import { costMarkdown } from '../lib/positioningCost.js'
 
 const CAL = 'https://cal.com/heyblake/positioning'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -89,6 +90,18 @@ test('guide, answer, compare, and template pages do not link bookings to /#book'
     }
     if (doc.close) assert.match(md, /\[Book a call\]\(https:\/\/cal\.com\/heyblake\/positioning\?/, doc.route)
   }
+  const cost = costMarkdown()
+  assert.equal(cost.includes('/#book'), false)
+  assert.match(cost, /https:\/\/boundset\.com\/sprint/)
+  const costHref = cost.match(/\[Book a call\]\(([^)]+)\)/)[1]
+  const costUrl = new URL(costHref)
+  assert.equal(`${costUrl.origin}${costUrl.pathname}`, CAL)
+  assert.equal(costUrl.searchParams.get('utm_source'), 'boundset')
+  assert.equal(costUrl.searchParams.get('utm_medium'), 'positioning-cost')
+  assert.equal(costUrl.searchParams.get('utm_medium'), pageMedium('/positioning-cost'))
+  const costPage = readFileSync(join(root, 'app/positioning-cost/page.js'), 'utf8')
+  assert.match(costPage, /bookHref\(BOOK_CALL_URL, \{ medium: '\/positioning-cost' \}\)/)
+  assert.match(costPage, /href="\/sprint"/)
 })
 
 function hasBookingUrl(line) {
