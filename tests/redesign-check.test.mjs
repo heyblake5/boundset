@@ -87,6 +87,6 @@ test('book call clicks use the Book call event and pass src as a prop', () => {
     assert.equal(src.includes('Book call click'), false, file)
     assert.match(src, /event="Book call"/, file)
     assert.match(src, /props=\{\{ src: /, file)
-    assert.match(src, /withParams\(/, file)
+    assert.match(src, /bookHref\(/, file)
   }
 })

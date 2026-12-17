@@ -6,8 +6,8 @@ import Logo from '../../app/design/c2/Logo'
 import Footer from '../../app/design/c2/Footer'
 import Inline from './Inline'
 import Workbook from './Workbook'
-import { guide, related, wordCount, plain, SITE, BOOK } from '../../lib/guides'
-import { withParams } from '../../lib/bookHref'
+import { guide, related, wordCount, plain, SITE } from '../../lib/guides'
+import { bookHref } from '../../lib/bookHref'
 import { BOOK_CALL_URL } from '../site'
 import TrackedLink from '../TrackedLink'
 import { SPRINT_OFFERS } from '../../lib/sprintCopy'
@@ -71,7 +71,7 @@ function Exercise({ e, n, total }) {
   )
 }
 
-function Block({ b, i, ex }) {
+function Block({ b, i, ex, route }) {
   switch (b.type) {
     case 'h2': return <Heading b={b} as="h2" />
     case 'h3': return <Heading b={b} as="h3" />
@@ -80,12 +80,12 @@ function Block({ b, i, ex }) {
     case 'ol': return <ol className={g.ol}>{b.items.map((x, j) => <li key={j}><Inline text={x} /></li>)}</ol>
     case 'code': return <pre className={g.pre}><code>{b.text}</code></pre>
     case 'table': return <div className={g.tableWrap} tabIndex={0} role="region" aria-label={b.head.join(', ')}><table className={g.table}><thead><tr>{b.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((x, k) => k ? <td key={k}><Inline text={x} /></td> : <th key={k} scope="row"><Inline text={x} /></th>)}</tr>)}</tbody></table></div>
-    case 'cta': return <p className={g.cta}><a href={BOOK} className={c.btn}>{b.text}</a></p>
+    case 'cta': return <p className={g.cta}><a href={bookHref(BOOK_CALL_URL, b.src ? { src: b.src, medium: route } : { medium: route })} className={c.btn}>{b.text}</a></p>
     case 'steps': return <ol className={g.steps}>{b.items.map(([t, d], j) => <li key={j}><span className={g.stepN} aria-hidden="true">{String(j + 1).padStart(2, '0')}</span><div><p className={g.stepT}>{t}</p><p>{d}</p></div></li>)}</ol>
     case 'cards': return <ol className={g.cards}>{b.items.map(([t, q], j) => <li key={t} className={j === b.items.length - 1 && b.items.length % 2 ? g.cardWide : undefined}><h2 id={b.ids[j]} className={g.cardH}>{t}</h2><p>{q}</p></li>)}</ol>
     case 'actions': return <p className={g.actions}><CopyButton text={b.copy} label={b.label || 'Copy template'} className={c.btnSm} />{(b.links || []).map(([h, t]) => <a key={h} href={h} className={g.ghost}>{t}</a>)}</p>
     case 'exercise': return <Exercise e={b} n={ex.indexOf(b) + 1} total={ex.length} />
-    case 'redesign-check': return <RedesignCheck bookUrl={BOOK_CALL_URL} />
+    case 'redesign-check': return <RedesignCheck bookUrl={BOOK_CALL_URL} medium={route} />
     default: return null
   }
 }
@@ -128,7 +128,7 @@ export function DocPage({ p, data, rel = [] }) {
                 <button type="button" className={g.ghost} data-act="reset">Reset</button>
               </div>
             </section>}
-            {p.body.map((b, i) => <Block key={i} b={b} i={i} ex={p.exercises} />)}
+            {p.body.map((b, i) => <Block key={i} b={b} i={i} ex={p.exercises} route={p.route} />)}
             {!!p.faq?.length && <section aria-labelledby="faq" className={g.faq}>
               <h2 id="faq" className={g.h2}>FAQs</h2>
               {p.faq.map(({ q, a }) => <details key={q} className={g.faqItem}><summary><h3 className={g.faqQ}>{q}</h3></summary><p><Inline text={a} /></p></details>)}
@@ -144,7 +144,7 @@ export function DocPage({ p, data, rel = [] }) {
             )}
           </div>
         </article>
-        {p.close && <section className={g.close} aria-labelledby="close-h"><h2 id="close-h" className={g.closeH}>{p.close}</h2>{p.bookSrc ? <TrackedLink href={withParams(BOOK_CALL_URL, { src: p.bookSrc })} event="Book call" props={{ src: p.bookSrc }} className={c.btn}>Book a call</TrackedLink> : <a href={BOOK} className={c.btn}>Book a call</a>}</section>}
+        {p.close && <section className={g.close} aria-labelledby="close-h"><h2 id="close-h" className={g.closeH}>{p.close}</h2>{p.bookSrc ? <TrackedLink href={bookHref(BOOK_CALL_URL, { src: p.bookSrc, medium: p.route })} event="Book call" props={{ src: p.bookSrc }} className={c.btn}>Book a call</TrackedLink> : <a href={bookHref(BOOK_CALL_URL, { medium: p.route })} className={c.btn}>Book a call</a>}</section>}
         {wb && <div id="wbPrint" />}
       </main>
       <Footer />

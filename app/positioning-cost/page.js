@@ -3,6 +3,8 @@ import g from '../../components/guide/guide.module.css'
 import c from '../design/c2/c2.module.css'
 import s from './cost.module.css'
 import CostChart from './CostChart'
+import { BOOK_CALL_URL } from '../../components/site'
+import { bookHref } from '../../lib/bookHref'
 import { H1, TITLE, DESCRIPTION, OPENING, CHECKED, CHECKED_LABEL, FAQ, sourceList, costLd } from '../../lib/positioningCost'
 
 const URL = 'https://boundset.com/positioning-cost'
@@ -63,6 +65,7 @@ export default function PositioningCost() {
             </ol>
           </section>
 
+          <section className={g.close} aria-labelledby="close-h"><h2 id="close-h" className={g.closeH}>Talk through your positioning in 15 minutes</h2><a href={bookHref(BOOK_CALL_URL, { medium: '/positioning-cost' })} className={c.btn}>Book a call</a></section>
           <p className={g.cta}><a href="/sprint" className={c.btn}>See the sprint</a></p>
         </div>
       </article>
