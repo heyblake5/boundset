@@ -1,14 +1,23 @@
 'use client'
+import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import TrackedLink from './TrackedLink'
-import { bookHref } from '../lib/bookHref'
+import { bookHref, captureAndGetInboundParams, mergeInboundParams } from '../lib/bookHref'
 
-// Same events as the previous plain links. The href picks up the page slug at render.
-export default function BookingLink({ base, src, event, children, ...rest }) {
-  const href = bookHref(base, { src, medium: usePathname() || '/' })
-  return (
-    <TrackedLink href={href} event={event} props={src ? { src } : undefined} {...rest}>
-      {children}
-    </TrackedLink>
-  )
+// First paint keeps the static bookHref. After mount, inbound UTMs from this visit are merged in.
+export default function BookingLink({ href: given, base, src, medium, event, children, ...rest }) {
+  const path = usePathname() || '/'
+  const staticHref = given || bookHref(base, { src, medium: medium || path })
+  const [href, setHref] = useState(staticHref)
+  useEffect(() => {
+    setHref(mergeInboundParams(staticHref, captureAndGetInboundParams()))
+  }, [staticHref])
+  if (event) {
+    return (
+      <TrackedLink href={href} event={event} props={src ? { src } : undefined} {...rest}>
+        {children}
+      </TrackedLink>
+    )
+  }
+  return <a href={href} {...rest}>{children}</a>
 }

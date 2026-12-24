@@ -4,11 +4,11 @@ import { usePathname } from 'next/navigation'
 import { LazyMotion, domAnimation, m, MotionConfig, AnimatePresence } from 'framer-motion'
 import s from './td.module.css'
 import Icon from '../../app/design/c2/Icons'
-import TrackedLink from '../TrackedLink'
 import Blocks from './Blocks'
 import { COPY } from './copy'
 import { track } from './track'
 import { UrlForm } from './UrlForm'
+import BookingLink from '../BookingLink'
 import { bookHref } from '../../lib/bookHref'
 
 const NO_RETRY = new Set(['rate', 'daily', 'monthly', 'burst'])
@@ -80,11 +80,11 @@ export default function Tool({ available, emailOn, bookUrl, samples }) {
               {phase === 'result' && (
                 <>
                   <p className={s.invite}>
-                    <TrackedLink href={walk} event="Book call" props={{ src: 'teardown-result' }}>{COPY.bookWalk}</TrackedLink>
+                    <BookingLink href={walk} src="teardown-result" event="Book call">{COPY.bookWalk}</BookingLink>
                   </p>
                   <div className={s.after}>
                     {emailOn ? <Email id={done.id} book={book} /> : <span />}
-                    <TrackedLink href={again} event="Book call" props={{ src: 'teardown-tool' }} className={s.btn}>{COPY.book}</TrackedLink>
+                    <BookingLink href={again} src="teardown-tool" event="Book call" className={s.btn}>{COPY.book}</BookingLink>
                   </div>
                 </>
               )}

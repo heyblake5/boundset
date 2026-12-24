@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { bookHref, pageMedium } from '../lib/bookHref.js'
+import { bookHref, pageMedium, mergeInboundParams, readInboundParams } from '../lib/bookHref.js'
 import { guides, toMarkdown } from '../lib/guides.js'
 import { answerDocs, compareDocs, msgDoc } from '../lib/docs.js'
 import { costMarkdown } from '../lib/positioningCost.js'
@@ -71,9 +71,47 @@ test('answer close CTA books Cal.com with that page as utm_medium', () => {
   assert.equal(url.searchParams.get('utm_medium'), pageMedium(route))
   assert.equal(url.searchParams.get('utm_campaign'), 'default')
   const layout = readFileSync(join(root, 'components/guide/GuideLayout.js'), 'utf8')
-  assert.match(layout, /href=\{bookHref\(BOOK_CALL_URL, \{ medium: p\.route \}\)\}/)
-  assert.match(layout, /bookHref\(BOOK_CALL_URL, b\.src \? \{ src: b\.src, medium: route \} : \{ medium: route \}\)/)
+  assert.match(layout, /<BookingLink base=\{BOOK_CALL_URL\} medium=\{p\.route\} className=\{c\.btn\}>Book a call<\/BookingLink>/)
+  assert.match(layout, /<BookingLink base=\{BOOK_CALL_URL\} src=\{b\.src\} medium=\{route\} className=\{c\.btn\}>/)
   assert.equal(layout.includes('href={BOOK}'), false)
+})
+
+test('no inbound params leaves the default booking link unchanged', () => {
+  const href = bookHref(CAL, { medium: '/sprint' })
+  assert.equal(mergeInboundParams(href, readInboundParams('')), href)
+  assert.equal(mergeInboundParams(href, {}), href)
+  assert.equal(href, `${CAL}?utm_source=boundset&utm_medium=sprint&utm_campaign=default`)
+})
+
+test('inbound Google Ads params override the channel and keep the page in utm_content', () => {
+  const inbound = readInboundParams('?utm_source=google&utm_medium=cpc&utm_campaign=e28-positioning-sprint&utm_term=positioning+consultant&gclid=abc123')
+  for (const medium of ['/sprint', '/april-dunford-alternatives']) {
+    const href = mergeInboundParams(bookHref(CAL, { medium }), inbound)
+    const url = new URL(href)
+    assert.equal(url.searchParams.get('utm_source'), 'google')
+    assert.equal(url.searchParams.get('utm_medium'), 'cpc')
+    assert.equal(url.searchParams.get('utm_campaign'), 'e28-positioning-sprint')
+    assert.equal(url.searchParams.get('utm_term'), 'positioning consultant')
+    assert.equal(url.searchParams.get('gclid'), 'abc123')
+    assert.equal(url.searchParams.get('utm_content'), pageMedium(medium))
+  }
+})
+
+test('inbound referral params keep source and medium and store the page in utm_content', () => {
+  const href = mergeInboundParams(bookHref(CAL, { medium: '/sprint' }), readInboundParams('?utm_source=founderword&utm_medium=referral'))
+  const url = new URL(href)
+  assert.equal(url.searchParams.get('utm_source'), 'founderword')
+  assert.equal(url.searchParams.get('utm_medium'), 'referral')
+  assert.equal(url.searchParams.get('utm_campaign'), 'default')
+  assert.equal(url.searchParams.get('utm_content'), 'sprint')
+})
+
+test('inbound utm_content is kept and not replaced by the page slug', () => {
+  const href = mergeInboundParams(bookHref(CAL, { medium: '/april-dunford-alternatives' }), readInboundParams('?utm_source=google&utm_content=hero-cta'))
+  const url = new URL(href)
+  assert.equal(url.searchParams.get('utm_source'), 'google')
+  assert.equal(url.searchParams.get('utm_medium'), 'april-dunford-alternatives')
+  assert.equal(url.searchParams.get('utm_content'), 'hero-cta')
 })
 
 test('guide, answer, compare, and template pages do not link bookings to /#book', () => {
@@ -100,7 +138,7 @@ test('guide, answer, compare, and template pages do not link bookings to /#book'
   assert.equal(costUrl.searchParams.get('utm_medium'), 'positioning-cost')
   assert.equal(costUrl.searchParams.get('utm_medium'), pageMedium('/positioning-cost'))
   const costPage = readFileSync(join(root, 'app/positioning-cost/page.js'), 'utf8')
-  assert.match(costPage, /bookHref\(BOOK_CALL_URL, \{ medium: '\/positioning-cost' \}\)/)
+  assert.match(costPage, /<BookingLink base=\{BOOK_CALL_URL\} medium="\/positioning-cost" className=\{c\.btn\}>Book a call<\/BookingLink>/)
   assert.match(costPage, /href="\/sprint"/)
 })
 

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import Shell from '../../../components/c2/Shell'
 import Blocks from '../../../components/teardown/Blocks'
 import RunYours from '../../../components/teardown/RunYours'
-import TrackedLink from '../../../components/TrackedLink'
+import BookingLink from '../../../components/BookingLink'
 import Icon from '../../design/c2/Icons'
 import s from '../../../components/teardown/td.module.css'
 import { BOOK_CALL_URL } from '../../../components/site'
@@ -40,7 +40,7 @@ export default async function Page({ params }) {
       <p className={s.closer}>Read <a href={t.related[0][0]}>{t.related[0][1]}</a> or <a href={t.related[1][0]}>{t.related[1][1]}</a>.</p>
       <section className={s.sec}><h2 className={s.h2}>{COPY.runYours}</h2><RunYours slug={t.slug} /></section>
       <div className={s.after}>
-        <TrackedLink href={book} event="Book call" props={{ src }} className={s.btn}>{COPY.book}</TrackedLink>
+        <BookingLink href={book} src={src} event="Book call" className={s.btn}>{COPY.book}</BookingLink>
       </div>
       <p className={s.foot}>{footerParts(footerLine(t), t.url)}</p>
     </article></Shell>

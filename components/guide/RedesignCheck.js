@@ -1,15 +1,19 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import g from './guide.module.css'
 import c from '../../app/design/c2/c2.module.css'
 import TrackedLink from '../TrackedLink'
 import { REDESIGN_CHECK, redesignRoute } from '../../lib/redesignCheck'
-import { bookHref } from '../../lib/bookHref'
+import { bookHref, captureAndGetInboundParams, mergeInboundParams } from '../../lib/bookHref'
 
 export default function RedesignCheck({ bookUrl, medium }) {
   const [answers, setAnswers] = useState({})
   const route = redesignRoute(answers)
-  const href = bookHref(bookUrl, { src: REDESIGN_CHECK.src, medium })
+  const staticHref = bookHref(bookUrl, { src: REDESIGN_CHECK.src, medium })
+  const [href, setHref] = useState(staticHref)
+  useEffect(() => {
+    setHref(mergeInboundParams(staticHref, captureAndGetInboundParams()))
+  }, [staticHref])
   return (
     <section className={g.check} aria-labelledby={REDESIGN_CHECK.id}>
       <h2 id={REDESIGN_CHECK.id} className={g.h2}>{REDESIGN_CHECK.title}</h2>

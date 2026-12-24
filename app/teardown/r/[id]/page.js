@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Shell from '../../../../components/c2/Shell'
 import Blocks from '../../../../components/teardown/Blocks'
-import TrackedLink from '../../../../components/TrackedLink'
+import BookingLink from '../../../../components/BookingLink'
 import s from '../../../../components/teardown/td.module.css'
 import { BOOK_CALL_URL } from '../../../../components/site'
 import { COPY } from '../../../../components/teardown/copy'
@@ -22,9 +22,9 @@ export default async function Page({ params }) {
       <p className={s.title}>{rec.page.title}</p>{rec.page.h1 && <h1 className={s.pH1}>{rec.page.h1}</h1>}
       <Blocks r={rec.result} pageLines={rec.page.text.split('\n').map((l) => l.replace(/^H[1-3]: /, ''))} />
       <p className={s.invite}>
-        <TrackedLink href={walk} event="Book call" props={{ src: 'teardown-result' }}>{COPY.bookWalk}</TrackedLink>
+        <BookingLink href={walk} src="teardown-result" event="Book call">{COPY.bookWalk}</BookingLink>
       </p>
-      <div className={s.after}><span /><TrackedLink href={again} event="Book call" props={{ src: 'teardown-tool' }} className={s.btn}>{COPY.book}</TrackedLink></div>
+      <div className={s.after}><span /><BookingLink href={again} src="teardown-tool" event="Book call" className={s.btn}>{COPY.book}</BookingLink></div>
     </div></Shell>
   )
 }
