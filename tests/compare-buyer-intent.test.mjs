@@ -88,9 +88,8 @@ test('buyer-intent pages use Boundset prices only and name when Boundset is the 
 
 test('buyer-intent booking links use the cal.com positioning url and a Book call src', () => {
   const layout = readFileSync(join(root, 'components/guide/GuideLayout.js'), 'utf8')
-  assert.match(layout, /withParams\(BOOK_CALL_URL, \{ src: p\.bookSrc \}\)/)
+  assert.match(layout, /<BookingLink base=\{BOOK_CALL_URL\} src=\{p\.bookSrc\} medium=\{p\.route\} event="Book call"/)
   assert.match(layout, /event="Book call"/)
-  assert.match(layout, /props=\{\{ src: p\.bookSrc \}\}/)
   for (const spec of pages) {
     const doc = compareDocs().find((d) => d.route === `/compare/${spec.slug}`)
     const href = toMarkdown(doc).match(/\[Book a call\]\(([^)]+)\)/)[1]

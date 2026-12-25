@@ -2,6 +2,7 @@
 import t from '../tools.module.css'
 import { Field, useForm } from './ui'
 import { tiers } from '../../design/_shared/data'
+import Cal from '../../design/_shared/Cal'
 // Every number is user-entered. Prices are the published Stake, Stronghold and workshop prices. No benchmarks.
 const OFFERS = [...tiers.map((x) => [x.name, Number(x.price.replace(/\D/g, ''))]), ['Workshop', 2000]]
 const fmt = (n) => (isFinite(n) ? n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }) : '–')
@@ -32,6 +33,7 @@ export default function Roi() {
             <li><span className={t.ok} aria-hidden="true" /><span>Offer cost</span><span className={t.val}>{fmt(cost)}</span></li>
             <li><span className={year >= 0 ? t.ok : t.warn} aria-hidden="true" /><span>First-year net</span><span className={t.val}>{monthly ? fmt(year) : '–'}</span></li>
           </ul>
+          {monthly > 0 && <p className={t.btns} style={{ marginTop: 24 }}><Cal className={t.btnSm} notes={`ROI calc: ${OFFERS[+v.offer][0]}, ${isFinite(payback) ? payback.toFixed(1) + ' mo payback' : 'no payback'}`}>Book a call</Cal></p>}
         </div>
         <p className={t.note}>Assumptions: only the numbers you enter. Revenue = opportunities × deal value × lift. Payback = cost ÷ monthly value. No benchmarks or averages are used.</p>
       </div>

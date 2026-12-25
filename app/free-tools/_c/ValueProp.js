@@ -3,6 +3,7 @@ import { useState } from 'react'
 import t from '../tools.module.css'
 import { Field, Check } from './ui'
 import { JARGON, VAGUE, words, sentences, hits, highlight } from './text'
+import Cal from '../../design/_shared/Cal'
 export default function ValueProp() {
   const [v, setV] = useState('')
   const w = words(v), s = sentences(v), j = hits(v, JARGON), vg = hits(v, VAGUE)
@@ -25,6 +26,7 @@ export default function ValueProp() {
           <p className={t.pLbl}>Clarity score</p><p className={t.score}>{score}<span className={t.of}> / 100</span></p>
           <div className={t.bar}><i style={{ transform: `scaleX(${score / 100})` }} /></div>
           <ul className={t.checks}>{c.map(([ok, l, val]) => <Check key={l} ok={w.length ? ok : false} label={l} val={val} />)}</ul>
+          {w.length > 0 && <p className={t.btns} style={{ marginTop: 24 }}><Cal className={t.btnSm} notes={`Value prop score: ${score}/100`}>Book a call</Cal></p>}
         </div>
         {!!v && <div className={t.panel}><p className={t.pLbl}>Jargon and vague words highlighted</p><p className={t.mid}>{highlight(v, [...JARGON, ...VAGUE]).map(([m, x], i) => m ? <mark key={i} className={t.mark}>{x}</mark> : <span key={i}>{x}</span>)}</p></div>}
       </div>

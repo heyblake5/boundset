@@ -107,9 +107,8 @@ test('booking link uses the cal.com positioning url and compare-copywriter src',
   assert.equal(CAL, 'https://cal.com/heyblake/positioning')
   assert.equal(url.searchParams.get('src'), 'compare-copywriter')
   const layout = readFileSync(join(root, 'components/guide/GuideLayout.js'), 'utf8')
-  assert.match(layout, /withParams\(BOOK_CALL_URL, \{ src: p\.bookSrc \}\)/)
+  assert.match(layout, /<BookingLink base=\{BOOK_CALL_URL\} src=\{p\.bookSrc\} medium=\{p\.route\} event="Book call"/)
   assert.match(layout, /event="Book call"/)
-  assert.match(layout, /props=\{\{ src: p\.bookSrc \}\}/)
 })
 
 test('inbound links exist on the four listed pages', () => {

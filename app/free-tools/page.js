@@ -1,5 +1,6 @@
 import t from './tools.module.css'
 import Icon from '../design/c2/Icons'
+import Cal from '../design/_shared/Cal'
 import { TOOLS, CANVAS, TEARDOWN_TOOL } from './tools'
 const SITE = 'https://boundset.com'
 export const metadata = { title: 'Free positioning and messaging tools | Boundset', description: 'Free positioning tools for B2B startups: a positioning statement generator, category picker, headline tester, value prop scorer and more. No signup.', alternates: { canonical: '/free-tools' } }
@@ -13,6 +14,7 @@ export default function FreeTools() {
       <ul className={`${t.grid} ${t.gridIdx}`}>
         {all.map((x) => <li key={x.href}><a href={x.href} className={t.cardL}><span className={t.ico}><Icon name={x.icon} /></span><span className={t.cName}>{x.name}</span><span className={t.go} aria-hidden="true">→</span></a></li>)}
       </ul>
+      <p className={t.moreRow}><Cal className={t.btnSm}>Book a call</Cal></p>
     </>
   )
 }

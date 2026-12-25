@@ -2,10 +2,11 @@ import { notFound } from 'next/navigation'
 import Shell from '../../../components/c2/Shell'
 import Blocks from '../../../components/teardown/Blocks'
 import RunYours from '../../../components/teardown/RunYours'
-import TrackedLink from '../../../components/TrackedLink'
+import BookingLink from '../../../components/BookingLink'
 import Icon from '../../design/c2/Icons'
 import s from '../../../components/teardown/td.module.css'
 import { BOOK_CALL_URL } from '../../../components/site'
+import { bookHref } from '../../../lib/bookHref'
 import { COPY } from '../../../components/teardown/copy'
 import { TEARDOWNS, TEARDOWNS_PUBLIC, teardownBySlug, footerLine } from '../../../lib/teardowns'
 import { toResult, teardownLd } from '../../../components/teardown/ld'
@@ -24,7 +25,8 @@ export default async function Page({ params }) {
   const t = teardownBySlug((await params).slug)
   if (!t) notFound()
   const words = [t.hero.h1, t.hero.sub, t.strongest.quote, ...t.gaps.map((g) => g.quote)].filter(Boolean)
-  const book = `${BOOK_CALL_URL}?notes=${encodeURIComponent(`Teardown: ${new URL(t.url).hostname}`)}`
+  const src = `teardown-page:${t.slug}`
+  const book = bookHref(`${BOOK_CALL_URL}?notes=${encodeURIComponent(`Teardown: ${new URL(t.url).hostname}`)}`, { src, medium: `/teardowns/${t.slug}` })
   return (
     <Shell><article className={s.page}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(teardownLd(t)) }} />
@@ -38,7 +40,7 @@ export default async function Page({ params }) {
       <p className={s.closer}>Read <a href={t.related[0][0]}>{t.related[0][1]}</a> or <a href={t.related[1][0]}>{t.related[1][1]}</a>.</p>
       <section className={s.sec}><h2 className={s.h2}>{COPY.runYours}</h2><RunYours slug={t.slug} /></section>
       <div className={s.after}>
-        <TrackedLink href={book} event="Book call" props={{ src: `teardown-page:${t.slug}` }} className={s.btn}>{COPY.book}</TrackedLink>
+        <BookingLink href={book} src={src} event="Book call" className={s.btn}>{COPY.book}</BookingLink>
       </div>
       <p className={s.foot}>{footerParts(footerLine(t), t.url)}</p>
     </article></Shell>

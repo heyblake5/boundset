@@ -1,5 +1,8 @@
 'use client'
+import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { CAL } from './data'
+import { bookHref, captureAndGetInboundParams, mergeInboundParams } from '../../../lib/bookHref'
 // Plain link (works without JS); upgrades to the cal.com popup on first click.
 let loading
 function loadCal() {
@@ -12,12 +15,21 @@ function loadCal() {
   })
   return loading
 }
-export default function Cal({ children, className }) {
+export default function Cal({ children, className, notes }) {
+  const base = typeof notes === 'string' && notes ? `${CAL}?notes=${encodeURIComponent(notes)}` : CAL
+  const staticHref = bookHref(base, { medium: usePathname() || '/' })
+  const [href, setHref] = useState(staticHref)
+  useEffect(() => {
+    setHref(mergeInboundParams(staticHref, captureAndGetInboundParams()))
+  }, [staticHref])
   return (
-    <a href={CAL} className={className} onClick={(e) => {
+    <a href={href} className={className} onClick={(e) => {
       if (e.metaKey || e.ctrlKey) return
       e.preventDefault()
-      loadCal().then(() => window.Cal.ns.positioning('modal', { calLink: 'heyblake/positioning', config: { layout: 'month_view' } }))
+      const live = mergeInboundParams(staticHref, captureAndGetInboundParams())
+      const config = { layout: 'month_view' }
+      new URL(live).searchParams.forEach((value, key) => { config[key] = value })
+      loadCal().then(() => window.Cal.ns.positioning('modal', { calLink: 'heyblake/positioning', config }))
     }}>{children}</a>
   )
 }

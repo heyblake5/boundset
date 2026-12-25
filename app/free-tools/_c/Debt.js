@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import t from '../tools.module.css'
 import { quiz } from '../../design/_shared/data'
+import Cal from '../../design/_shared/Cal'
 // The red flags and score bands are the existing site copy (data.quiz). No email, nothing sent.
 export default function Debt() {
   const [on, setOn] = useState([])
@@ -18,6 +19,7 @@ export default function Debt() {
           <p className={t.pLbl}>Red flags</p><p className={t.score}>{n}<span className={t.of}> / {quiz.questions.length}</span></p>
           <div className={t.bar}><i style={{ transform: `scaleX(${n / quiz.questions.length})` }} /></div>
           {verdict && <p className={t.big} style={{ marginTop: 24 }}>{verdict}</p>}
+          {n > 0 && <p className={t.btns} style={{ marginTop: 24 }}><Cal className={t.btnSm} notes={`Debt check: ${n}/${quiz.questions.length} flags`}>Book a call</Cal></p>}
         </div>
       </div>
     </div>
