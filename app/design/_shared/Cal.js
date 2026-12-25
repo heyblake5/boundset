@@ -15,8 +15,9 @@ function loadCal() {
   })
   return loading
 }
-export default function Cal({ children, className }) {
-  const staticHref = bookHref(CAL, { medium: usePathname() || '/' })
+export default function Cal({ children, className, notes }) {
+  const base = typeof notes === 'string' && notes ? `${CAL}?notes=${encodeURIComponent(notes)}` : CAL
+  const staticHref = bookHref(base, { medium: usePathname() || '/' })
   const [href, setHref] = useState(staticHref)
   useEffect(() => {
     setHref(mergeInboundParams(staticHref, captureAndGetInboundParams()))

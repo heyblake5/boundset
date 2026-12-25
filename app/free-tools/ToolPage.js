@@ -20,10 +20,11 @@ export default function ToolPage({ slug, children, after }) {
       </header>
       <section className={t.tool}>{children}</section>
       {after}
+      <p className={t.moreRow}><Cal className={t.btnSm}>Book a call</Cal></p>
       <section className={t.more} aria-labelledby="more-h">
         <h2 id="more-h" className={t.h2}>More free tools</h2>
         <ul className={t.grid}>{related.map((r) => <li key={r.slug}><a href={`/free-tools/${r.slug}`} className={t.cardL}><span className={t.ico}><Icon name={r.icon} /></span><span className={t.cName}>{r.name}</span></a></li>)}</ul>
-        <p className={t.moreRow}><a href="/free-tools" className={t.textLink}>All free tools →</a><Cal className={t.btnSm}>Book a call</Cal></p>
+        <p className={t.moreRow}><a href="/free-tools" className={t.textLink}>All free tools →</a></p>
       </section>
     </>
   )

@@ -142,6 +142,51 @@ test('guide, answer, compare, and template pages do not link bookings to /#book'
   assert.match(costPage, /href="\/sprint"/)
 })
 
+test('diagnostic notes stay on the booking link with inbound UTMs and gclid', () => {
+  const notes = 'Debt check: 2/5 flags'
+  const base = `${CAL}?notes=${encodeURIComponent(notes)}`
+  const plain = new URL(bookHref(base, { medium: '/free-tools/positioning-debt-check' }))
+  assert.equal(plain.searchParams.get('notes'), notes)
+  assert.equal(plain.searchParams.get('utm_source'), 'boundset')
+  assert.equal(plain.searchParams.get('utm_medium'), 'free-tools-positioning-debt-check')
+  assert.equal(plain.searchParams.get('utm_campaign'), 'default')
+
+  const inbound = readInboundParams('?utm_source=google&utm_medium=cpc&utm_campaign=e28-positioning-sprint&utm_term=positioning+consultant&gclid=abc123')
+  const href = mergeInboundParams(bookHref(base, { medium: '/free-tools/positioning-debt-check' }), inbound)
+  const url = new URL(href)
+  assert.equal(url.searchParams.get('notes'), notes)
+  assert.equal(url.searchParams.get('utm_source'), 'google')
+  assert.equal(url.searchParams.get('utm_medium'), 'cpc')
+  assert.equal(url.searchParams.get('utm_campaign'), 'e28-positioning-sprint')
+  assert.equal(url.searchParams.get('utm_term'), 'positioning consultant')
+  assert.equal(url.searchParams.get('gclid'), 'abc123')
+  assert.equal(url.searchParams.get('utm_content'), 'free-tools-positioning-debt-check')
+})
+
+test('free tools hub and each tool page carry a Cal.com booking link', () => {
+  const hub = readFileSync(join(root, 'app/free-tools/page.js'), 'utf8')
+  assert.match(hub, /<Cal className=\{t\.btnSm\}>Book a call<\/Cal>/)
+  const toolPage = readFileSync(join(root, 'app/free-tools/ToolPage.js'), 'utf8')
+  const bookAt = toolPage.indexOf('<Cal className={t.btnSm}>Book a call</Cal>')
+  const moreAt = toolPage.indexOf('More free tools')
+  assert.ok(bookAt > 0 && moreAt > bookAt, 'booking close sits above More free tools')
+  assert.equal(toolPage.includes('href={BOOK}'), false)
+  const cal = readFileSync(join(root, 'app/design/_shared/Cal.js'), 'utf8')
+  assert.match(cal, /notes=\$\{encodeURIComponent\(notes\)\}/)
+  assert.match(cal, /bookHref\(base, \{ medium: usePathname\(\) \|\| '\/' \}\)/)
+  for (const [file, gate, note] of [
+    ['app/free-tools/_c/Debt.js', 'n > 0', 'Debt check: ${n}/${quiz.questions.length} flags'],
+    ['app/free-tools/_c/Roi.js', 'monthly > 0', "ROI calc: ${OFFERS[+v.offer][0]}, ${isFinite(payback) ? payback.toFixed(1) + ' mo payback' : 'no payback'}"],
+    ['app/free-tools/_c/ValueProp.js', 'w.length > 0', 'Value prop score: ${score}/100'],
+  ]) {
+    const src = readFileSync(join(root, file), 'utf8')
+    assert.match(src, new RegExp(gate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    assert.equal(src.includes(note), true, file)
+    assert.match(src, /<Cal className=\{t\.btnSm\} notes=/)
+    assert.match(src, /Book a call/)
+  }
+})
+
 function hasBookingUrl(line) {
   let i = 0
   while ((i = line.indexOf(NEEDLE, i)) !== -1) {
