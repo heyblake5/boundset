@@ -29,12 +29,12 @@ function ld(p) {
   const url = SITE + p.route
   const out = [
     { '@context': 'https://schema.org', '@type': 'Article', '@id': url + '#article', headline: p.h1, description: p.description, url, mainEntityOfPage: url,
-      datePublished: p.updated, dateModified: p.updated, image: SITE + OG, wordCount: wordCount(p), inLanguage: 'en',
+      datePublished: p.updated, dateModified: p.dateModified || p.updated, image: SITE + OG, wordCount: wordCount(p), inLanguage: 'en',
       author: { '@id': SITE + '/about#blake' }, publisher: { '@id': SITE + '/#org' },
       citation: p.sources.map((s) => s.url), hasPart: p.exercises.map((e) => ({ '@type': 'CreativeWork', name: e.title, url: `${url}#${e.id}`, isAccessibleForFree: true })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Boundset', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: p.h1, item: url }] },
-    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', dateModified: p.dateModified || p.updated, mainEntity: p.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
   ]
   const firstP = (i) => { for (let j = i + 1; j < p.body.length; j++) if (p.body[j].type === 'p') return plain(p.body[j].text) }
   const steps = (test, name) => p.body.map((b, i) => [b, i]).filter(([b]) => test(b)).map(([b, i], n) => ({ '@type': 'HowToStep', position: n + 1, name: name(b.text), text: firstP(i), url: `${url}#${b.id}` }))
@@ -112,7 +112,7 @@ export function DocPage({ p, data, rel = [] }) {
           <header className={g.head}>
             <nav aria-label="Breadcrumb" className={g.crumb}><a href="/">Boundset</a><span aria-hidden="true">/</span><span aria-current="page">{p.h1}</span></nav>
             <h1 className={g.h1}>{p.h1}</h1>
-            <p className={g.byline}>By <a href="/about" rel="author">Blake Emal</a> · Updated <time dateTime={p.updated}>{fmt(p.updated)}</time> · {mins} min read</p>
+            <p className={g.byline}>By <a href="/about" rel="author">Blake Emal</a> · {p.updatedLabel ? `Updated ${p.updatedLabel}` : <>Updated <time dateTime={p.updated}>{fmt(p.updated)}</time></>} · {mins} min read</p>
             <p className={g.def}>{p.definition}</p>
           </header>
           {p.toc.length > 2 && <aside className={g.side}><Toc p={p} /></aside>}
