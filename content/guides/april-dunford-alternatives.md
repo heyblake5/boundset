@@ -2,8 +2,8 @@
 slug: april-dunford-alternatives
 route: /april-dunford-alternatives
 updated: 2026-12-29
-dateModified: 2027-01-01
-updatedLabel: January 2027
+dateModified: 2026-12-29
+updatedLabel: December 2026
 ---
 ## META
 - Meta title (<=60 chars): April Dunford alternatives for startups

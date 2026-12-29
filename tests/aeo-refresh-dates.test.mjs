@@ -19,14 +19,14 @@ const pages = [
   ['/answers/brand-agency-vs-positioning-consultant', 'answer', 'brand-agency-vs-positioning-consultant'],
 ]
 
-test('refreshed buyer pages carry today lastmod, January 2027 label, and matching dateModified', async () => {
+test('refreshed buyer pages carry today lastmod, December 2026 label, and matching dateModified', async () => {
   for (const [path, kind, slug] of pages) {
     const listed = PAGES.find((p) => p.path === path)
     assert.equal(listed.lastmod, '2026-12-29', path)
     const doc = kind === 'guide' ? guide(slug) : answerDocs().find((d) => d.route === path)
-    assert.equal(doc.updatedLabel, 'January 2027', path)
-    assert.equal(doc.dateModified, '2027-01-01', path)
-    if (kind === 'answer') assert.equal(doc.raw.dateModified, '2027-01-01', path)
+    assert.equal(doc.updatedLabel, 'December 2026', path)
+    assert.equal(doc.dateModified, '2026-12-29', path)
+    if (kind === 'answer') assert.equal(doc.raw.dateModified, '2026-12-29', path)
   }
   const mods = PAGES.filter((p) => p.group === 'content').map((p) => p.lastmod).filter(Boolean)
   assert.equal(new Set(mods).size > 1, true)
