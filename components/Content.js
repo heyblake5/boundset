@@ -9,13 +9,13 @@ export function Ld({ data }) {
 export function pageLd(p, type = 'Article') {
   const url = SITE + p.path
   const out = [
-    { '@context': 'https://schema.org', '@type': type, headline: p.title, name: p.title, url, dateModified: p.updated || UPDATED, description: p.answer,
+    { '@context': 'https://schema.org', '@type': type, headline: p.title, name: p.title, url, dateModified: p.dateModified || p.updated || UPDATED, description: p.answer,
       author: { '@id': SITE + '/about#blake' }, publisher: { '@id': SITE + '/#org' } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Boundset', item: SITE },
       { '@type': 'ListItem', position: 2, name: p.title, item: url } ] },
   ]
-  if (p.faq) out.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
+  if (p.faq) out.push({ '@context': 'https://schema.org', '@type': 'FAQPage', dateModified: p.dateModified || p.updated || UPDATED, mainEntity: p.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
   return out
 }
 

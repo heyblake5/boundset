@@ -1,7 +1,9 @@
 ---
 slug: positioning-canvas
 route: /templates/positioning-canvas
-updated: 2026-11-18
+updated: 2026-12-29
+dateModified: 2027-01-01
+updatedLabel: January 2027
 ---
 ## META
 - Meta title (<=60 chars): Free Positioning Canvas Template With Worked Example
@@ -12,7 +14,7 @@ updated: 2026-11-18
 Positioning canvas template
 
 ## DEFINITION (40-60 words)
-A positioning canvas is a one page worksheet that captures five positioning choices in order. The boxes are competitive alternatives, unique attributes, value, best fit customers and market category, plus a one line summary. You fill it from real deal notes and customer words, then write your messaging from it.
+A positioning canvas for startups is a one page worksheet for five positioning choices, filled in order. The boxes are competitive alternatives, unique attributes, value, best fit customers and market category, plus a one line summary. You fill it from real deal notes and customer words, then write your messaging from it.
 
 ## KEY TAKEAWAYS
 - The canvas has six boxes. Fill them in order, because each box depends on the one before it.

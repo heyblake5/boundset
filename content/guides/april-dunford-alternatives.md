@@ -1,7 +1,9 @@
 ---
 slug: april-dunford-alternatives
 route: /april-dunford-alternatives
-updated: 2026-11-03
+updated: 2026-12-29
+dateModified: 2027-01-01
+updatedLabel: January 2027
 ---
 ## META
 - Meta title (<=60 chars): April Dunford alternatives for startups
@@ -12,7 +14,7 @@ updated: 2026-11-03
 April Dunford alternatives for startups
 
 ## DEFINITION (40-60 words)
-April Dunford alternatives for startups include her books, a fixed price positioning sprint, a fractional product marketer, and an agency. She is a positioning consultant and the author of Obviously Awesome. Her site lists a three day Positioning + Sales Pitch Workshop at $50,000 or $80,000 by company size.
+April Dunford alternatives for startups are her books, a positioning sprint, a fractional product marketer, and an agency. Choose by stage and budget. She is a positioning consultant and the author of Obviously Awesome. Her site lists a three day Positioning + Sales Pitch Workshop at $50,000 or $80,000 by company size.
 
 ## KEY TAKEAWAYS
 - April Dunford's method is the most widely used positioning framework for B2B tech. Her site says Obviously Awesome has sold over 100,000 copies.
